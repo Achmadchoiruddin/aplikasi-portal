@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.log
+error_log
+*.sqlite
+*.sqlite-*
+/vendor/
+/node_modules/
+/uploads/**
+!/uploads/**/
+!/uploads/**/README.txt
+!/uploads/**/.gitkeep
+/backend/uploads/**
+!/backend/uploads/**/
+!/backend/uploads/**/README.txt
+!/backend/uploads/**/.gitkeep

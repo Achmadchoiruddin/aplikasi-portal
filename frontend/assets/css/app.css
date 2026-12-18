@@ -1,0 +1,4 @@
+body { min-height: 100vh; }
+.hero { background: linear-gradient(120deg, #0b5d3b, #198754); color: #fff; }
+.content-card { height: 100%; }
+.content-body { white-space: pre-line; }
