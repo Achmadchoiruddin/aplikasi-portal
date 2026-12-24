@@ -5,6 +5,7 @@ $pageDescription = $pageDescription ?? portal_setting(
     'Pusat informasi dan akses layanan digital KUA Cigeulis.'
 );
 $activePage = $activePage ?? '';
+$bodyClass = $bodyClass ?? '';
 $portalName = portal_setting('portal_name', 'Portal Gateway KUA Cigeulis');
 $portalLogo = portal_image_url(portal_setting('portal_logo'));
 ?>
@@ -21,7 +22,7 @@ $portalLogo = portal_image_url(portal_setting('portal_logo'));
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="<?= portal_e(portal_url('frontend/assets/css/style.css')) ?>" rel="stylesheet">
 </head>
-<body>
+<body class="<?= portal_e($bodyClass) ?>">
 <div class="topbar">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span><i class="bi bi-building me-2" aria-hidden="true"></i><?= portal_e(portal_setting('institution_name', 'Kantor Urusan Agama Kecamatan Cigeulis')) ?></span>
@@ -36,7 +37,7 @@ $portalLogo = portal_image_url(portal_setting('portal_logo'));
         </span>
     </div>
 </div>
-<nav class="navbar navbar-expand-lg navbar-light site-navbar sticky-top">
+<nav class="navbar navbar-expand-lg <?= $activePage === 'petugas' ? 'navbar-dark' : 'navbar-light' ?> site-navbar sticky-top">
     <div class="container">
         <a class="navbar-brand brand-lockup" href="<?= portal_e(portal_url()) ?>">
             <?php if ($portalLogo): ?>
@@ -63,6 +64,7 @@ $portalLogo = portal_image_url(portal_setting('portal_logo'));
                     'edukasi' => ['Edukasi', 'frontend/pages/edukasi.php'],
                     'dokumentasi' => ['Dokumentasi', 'frontend/pages/dokumentasi.php'],
                     'profil' => ['Profil KUA', 'frontend/pages/profil.php'],
+                    'petugas' => ['Petugas', 'frontend/pages/petugas.php'],
                     'faq' => ['FAQ & Kontak', 'frontend/pages/faq.php'],
                 ];
                 foreach ($navigation as $key => [$label, $path]):

@@ -50,6 +50,7 @@ foreach ([
     'CREATE TABLE documentation_albums (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, slug TEXT UNIQUE, description TEXT NULL, event_date TEXT NULL, category_id INTEGER NULL REFERENCES categories(id) ON DELETE SET NULL, status TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE documentation_photos (id INTEGER PRIMARY KEY AUTOINCREMENT, album_id INTEGER REFERENCES documentation_albums(id) ON DELETE CASCADE, filename TEXT UNIQUE, caption TEXT NULL, sort_order INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE faqs (id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT, answer TEXT, sort_order INTEGER, is_active INTEGER, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)',
+    'CREATE TABLE staff_members (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, position TEXT NOT NULL, description TEXT NULL, photo TEXT NULL UNIQUE, status TEXT NOT NULL DEFAULT "active", sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE settings (id INTEGER PRIMARY KEY AUTOINCREMENT, setting_key TEXT UNIQUE, setting_value TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE activity_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL, activity TEXT, description TEXT NULL, ip_address TEXT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)',
     'CREATE TABLE contact_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NULL, phone TEXT NULL, subject TEXT NOT NULL, message TEXT NOT NULL, ip_address TEXT NULL, status TEXT NOT NULL DEFAULT "new", created_at TEXT DEFAULT CURRENT_TIMESTAMP, read_at TEXT NULL)',
@@ -426,6 +427,118 @@ assertTest(
         && str_contains($profilePage, 'Kantor Urusan Agama (KUA) Cigeulis'),
     'Public KUA profile page did not render the configured office photo.'
 );
+$staffController = new \Portal\Backend\Staff\StaffController($pdo);
+$staffCsrf = \Portal\Core\Csrf::token();
+$firstStaff = $staffController->create([
+    'name' => 'Petugas Smoke 01',
+    'position' => 'Penghulu',
+    'description' => 'Data uji petugas.',
+    'status' => 'active',
+    'sort_order' => 1,
+], null, $staffCsrf)['data'];
+assertTest($firstStaff['photo'] === null, 'Creating a staff record without a photo should leave photo empty.');
+$staffController->update((int) $firstStaff['id'], [
+    'name' => 'Petugas Smoke Updated',
+    'position' => 'Penghulu Senior',
+    'description' => 'Deskripsi diperbarui.',
+    'status' => 'active',
+    'sort_order' => 2,
+], null, $staffCsrf);
+assertTest(
+    $staffController->show((int) $firstStaff['id'], $staffCsrf)['data']['name'] === 'Petugas Smoke Updated',
+    'Staff update did not persist.'
+);
+$staffController->setStatus((int) $firstStaff['id'], 'inactive', $staffCsrf);
+assertTest($staffController->publicIndex()['data'] === [], 'Inactive staff appeared in the public list.');
+$staffController->setStatus((int) $firstStaff['id'], 'active', $staffCsrf);
+$additionalStaffIds = [];
+for ($index = 2; $index <= 14; $index++) {
+    $created = $staffController->create([
+        'name' => 'Petugas Smoke ' . sprintf('%02d', $index),
+        'position' => 'Petugas',
+        'description' => '',
+        'status' => 'active',
+        'sort_order' => $index,
+    ], null, $staffCsrf)['data'];
+    $additionalStaffIds[] = (int) $created['id'];
+}
+assertTest(count($staffController->publicIndex()['data']) === 12, 'Public staff list did not enforce the 12-person limit.');
+$staffController->setStatus($additionalStaffIds[0], 'inactive', $staffCsrf);
+assertTest(
+    count(array_filter($staffController->publicIndex()['data'], static fn(array $staff): bool => $staff['status'] !== 'active')) === 0,
+    'Inactive staff remained visible after status change.'
+);
+$staffController->delete((int) $firstStaff['id'], $staffCsrf);
+assertThrows(
+    fn() => $staffController->show((int) $firstStaff['id'], $staffCsrf),
+    InvalidArgumentException::class,
+    'Deleted staff record was still available.'
+);
+assertThrows(
+    fn() => \Portal\Core\StaffPhotoStorage::store([
+        'name' => 'not-an-upload.php',
+        'tmp_name' => __FILE__,
+        'size' => filesize(__FILE__),
+        'error' => UPLOAD_ERR_OK,
+    ]),
+    InvalidArgumentException::class,
+    'Staff photo storage accepted a local non-upload file.'
+);
+$staffController->delete($additionalStaffIds[0], $staffCsrf);
+assertTest(count($staffController->publicIndex()['data']) === 12, 'Deleting a staff record did not persist.');
+\Portal\Core\Session::setUser([
+    'id' => $editorId,
+    'name' => 'Smoke Editor',
+    'username' => 'smoke-editor',
+    'email' => 'editor@example.test',
+    'role' => 'editor',
+]);
+assertThrows(
+    fn() => $staffController->adminIndex($staffCsrf),
+    \Portal\Core\HttpException::class,
+    'Editor should not have access to staff management.'
+);
+\Portal\Core\Session::setUser([
+    'id' => $adminId,
+    'name' => 'Smoke Admin',
+    'username' => 'smoke-admin',
+    'email' => 'smoke@example.test',
+    'role' => 'admin',
+]);
+$staffCsrf = \Portal\Core\Csrf::token();
+assertThrows(
+    fn() => $staffController->adminIndex('invalid-csrf-token'),
+    \Portal\Core\HttpException::class,
+    'Staff management accepted an invalid CSRF token.'
+);
+$_GET = ['action' => 'create'];
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$adminStaffPage = renderAdminPage(dirname(__DIR__) . '/admin/staff/index.php');
+assertTest(
+    str_contains($adminStaffPage, 'Daftar petugas')
+        && str_contains($adminStaffPage, 'Petugas Smoke 03')
+        && str_contains($adminStaffPage, 'name="photo"')
+        && str_contains($adminStaffPage, 'Nonaktifkan'),
+    'Admin staff management page did not render its listing and controls.'
+);
+$_GET = [];
+$staffPage = renderPublicPage(dirname(__DIR__) . '/frontend/pages/petugas.php');
+assertTest(
+    substr_count($staffPage, 'class="staff-card"') === 12
+        && substr_count($staffPage, 'class="staff-photo-frame staff-photo-placeholder"') === 12
+        && str_contains($staffPage, 'Petugas Smoke 03')
+        && !str_contains($staffPage, 'Petugas Fiktif'),
+    'Public staff page did not render active database staff with placeholders.'
+);
+$staffPhotoFilename = 'petugas-b5a019f9faea801aa83e74f6b54a0983.jpg';
+$pdo->prepare('UPDATE staff_members SET photo = ? WHERE name = ?')->execute([$staffPhotoFilename, 'Petugas Smoke 03']);
+$staffPhotoPage = renderPublicPage(dirname(__DIR__) . '/frontend/pages/petugas.php');
+assertTest(
+    str_contains($staffPhotoPage, 'petugas-b5a019f9faea801aa83e74f6b54a0983-transparent.png')
+        && !str_contains($staffPhotoPage, 'petugas-b5a019f9faea801aa83e74f6b54a0983.jpg'),
+    'Public staff page did not prefer the transparent PNG copy when it exists.'
+);
+$pdo->prepare('UPDATE staff_members SET photo = NULL WHERE name = ?')->execute(['Petugas Smoke 03']);
 $officerInclude = file_get_contents(dirname(__DIR__) . '/frontend/includes/whatsapp-officers.php');
 assertTest(is_string($officerInclude), 'WhatsApp officer include could not be read.');
 $expectedWhatsAppNumbers = [

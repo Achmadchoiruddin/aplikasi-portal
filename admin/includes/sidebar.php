@@ -15,6 +15,7 @@ $navGroups = [
     ],
 ];
 if ($isAdmin) {
+    $navGroups['Konten portal'][] = ['staff/', 'Data Petugas', 'bi-person-vcard'];
     $navGroups['Pengaturan'] = [
         ['categories/', 'Kategori', 'bi-tags'],
         ['home-appearance/', 'Pengaturan Tampilan Beranda', 'bi-image'],

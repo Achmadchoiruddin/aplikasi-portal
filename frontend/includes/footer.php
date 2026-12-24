@@ -29,6 +29,7 @@ $instagram = portal_setting('instagram_url');
                     <li><a href="<?= portal_e(portal_url('frontend/pages/berita.php')) ?>">Berita</a></li>
                     <li><a href="<?= portal_e(portal_url('frontend/pages/edukasi.php')) ?>">Edukasi</a></li>
                     <li><a href="<?= portal_e(portal_url('frontend/pages/dokumentasi.php')) ?>">Dokumentasi</a></li>
+                    <li><a href="<?= portal_e(portal_url('frontend/pages/petugas.php')) ?>">Data petugas</a></li>
                     <li><a href="<?= portal_e(portal_url('frontend/pages/faq.php')) ?>">FAQ & kontak</a></li>
                 </ul>
             </div>

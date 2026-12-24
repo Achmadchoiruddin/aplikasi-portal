@@ -18,12 +18,15 @@ Skema tidak memasukkan akun/password admin. URL layanan contoh menggunakan `http
 - `services`: `category_id`, `logo`, `url`, status `active`/`inactive`, dan urutan.
 - `news` dan `education`: kategori/penulis, `thumbnail`, `summary`, status draft/published/archived, dan tanggal publikasi.
 - `documentation_albums` dan `documentation_photos`: album berkategori serta foto berurutan.
+- `staff_members`: profil petugas dengan foto, status aktif/nonaktif, dan urutan tampilan.
 - `faqs`, `settings`, dan `activity_logs`: FAQ aktif, pengaturan key-value, serta audit aktivitas admin.
 - Relasi kategori layanan memakai RESTRICT; kategori berita/edukasi/album dan penulis memakai SET NULL; foto album memakai CASCADE; log pengguna memakai SET NULL.
 
 Nama kolom di atas sengaja mengikuti model dan controller yang sudah ada—misalnya `is_active`, `category_id`, `logo`/`url`, serta `thumbnail`/`summary`—bukan skema draft lama yang tidak kompatibel.
 
-Dashboard admin sekarang menggunakan controller modular (`backend/auth/`, `backend/services/`, `backend/news/`, dan seterusnya) serta model yang mengikuti kolom pada schema ini. Controller kompatibilitas lama di `backend/controllers/` tidak digunakan oleh UI admin.
+Dashboard admin sekarang menggunakan controller modular (`backend/auth/`, `backend/services/`, `backend/news/`, dan seterusnya) serta model yang mengikuti kolom pada schema ini. Modul Data Petugas hanya dapat dikelola admin; foto disimpan di `frontend/assets/images/petugas/` dan halaman publik menampilkan maksimal 12 petugas aktif. Controller kompatibilitas lama di `backend/controllers/` tidak digunakan oleh UI admin.
+
+Untuk database portal yang sudah berjalan, jalankan migration idempoten [`database/migrations/20261224_create_staff_members.sql`](./database/migrations/20261224_create_staff_members.sql) satu kali. Migration hanya membuat tabel baru jika belum tersedia dan tidak menghapus data lama. Instalasi baru mendapatkan tabel tersebut dari file schema utama.
 
 ## Dashboard admin
 

@@ -46,6 +46,19 @@ function admin_upload_url(?string $path): string
     return rtrim($config['base_url'], '/') . '/uploads/' . rawurlencode($parts[0]) . '/' . rawurlencode($parts[1]);
 }
 
+function admin_staff_photo_url(?string $filename): string
+{
+    if ($filename === null || !preg_match('/^petugas-[a-f0-9]{32}\.(jpg|png|webp)$/', $filename)) {
+        return '';
+    }
+    $path = PORTAL_ROOT . '/frontend/assets/images/petugas/' . $filename;
+    if (!is_file($path) || is_link($path)) {
+        return '';
+    }
+    $config = require PORTAL_ROOT . '/config/app.php';
+    return rtrim($config['base_url'], '/') . '/frontend/assets/images/petugas/' . rawurlencode($filename);
+}
+
 function admin_flash(string $key, ?string $message = null): ?string
 {
     if ($message !== null) {

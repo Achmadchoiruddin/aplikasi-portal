@@ -82,6 +82,10 @@ body { color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", san
 .form-control,.form-select { border-color: #dfe5e1; }
 .form-control:focus,.form-select:focus { border-color: #6b9785; box-shadow: 0 0 0 .2rem rgba(18,61,50,.12); }
 .admin-form-card { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 22px; }
+.staff-admin-photo { background: #f2f4f3; border: 1px solid var(--line); border-radius: 10px; display: block; max-height: 180px; max-width: 240px; object-fit: contain; object-position: center; padding: 4px; }
+.staff-admin-thumb { align-items: center; background: #edf4ef; border: 1px solid var(--line); border-radius: 9px; color: var(--forest); display: inline-flex; height: 72px; justify-content: center; object-fit: contain; object-position: center; width: 54px; }
+.staff-admin-thumb-empty { font-size: 22px; }
+.admin-staff-table { min-width: 700px; }
 .sidebar-scrim { display: none; }
 
 .login-page { align-items: center; background: radial-gradient(circle at 15% 15%,rgba(199,164,91,.18),transparent 30%),linear-gradient(135deg,#0d3027,#1a5946); display: flex; justify-content: center; min-height: 100vh; padding: 24px; }

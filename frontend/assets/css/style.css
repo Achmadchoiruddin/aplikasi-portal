@@ -22,6 +22,7 @@ body {
     font-family: Inter, "Segoe UI", Arial, sans-serif;
     line-height: 1.65;
 }
+body.staff-directory-page { background: var(--white); }
 a { color: var(--green); }
 a:hover { color: var(--forest-deep); }
 img { max-width: 100%; }
@@ -53,6 +54,15 @@ img { max-width: 100%; }
     border-bottom: 1px solid rgba(16,60,45,.08);
     backdrop-filter: blur(14px);
 }
+body.staff-directory-page .site-navbar {
+    background: rgba(10,43,32,.96);
+    border-bottom-color: rgba(255,255,255,.12);
+}
+body.staff-directory-page .brand-lockup { color: white; }
+body.staff-directory-page .brand-copy small { color: rgba(255,255,255,.68); }
+body.staff-directory-page .navbar-nav .nav-link { color: rgba(255,255,255,.82); }
+body.staff-directory-page .navbar-nav .nav-link:hover,
+body.staff-directory-page .navbar-nav .nav-link.active { color: #e2c47f; }
 .brand-lockup, .footer-brand {
     display: inline-flex;
     align-items: center;
@@ -271,6 +281,12 @@ img { max-width: 100%; }
 .feature-band h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.8rem, 4vw, 2.65rem); font-weight: 500; }
 .feature-band p { color: rgba(255,255,255,.72); }
 .page-hero { padding: 3.3rem 0 3rem; color: white; background: linear-gradient(110deg, var(--forest-deep), var(--forest)); }
+body.staff-directory-page main { background: var(--white); }
+body.staff-directory-page .page-hero { padding: 1.7rem 0 1.25rem; color: var(--forest); background: var(--white); }
+body.staff-directory-page .page-hero .breadcrumb-item,
+body.staff-directory-page .page-hero .breadcrumb-item a { color: var(--green); }
+body.staff-directory-page .page-hero .breadcrumb-item.active { color: var(--forest); }
+body.staff-directory-page .page-hero p { color: var(--muted); }
 .page-hero .breadcrumb { margin: 0 0 .85rem; --bs-breadcrumb-divider-color: rgba(255,255,255,.5); }
 .page-hero .breadcrumb-item, .page-hero .breadcrumb-item a { color: rgba(255,255,255,.68); font-size: .82rem; text-decoration: none; }
 .page-hero .breadcrumb-item.active { color: white; }
@@ -315,6 +331,43 @@ img { max-width: 100%; }
 .profile-panel h2 { color: var(--forest); font-family: Georgia, "Times New Roman", serif; font-size: 1.65rem; font-weight: 500; }
 .profile-text { color: var(--muted); white-space: pre-line; }
 .profile-symbol { display: grid; width: 54px; height: 54px; margin-bottom: 1rem; place-items: center; color: var(--green); background: var(--green-soft); border-radius: 15px; font-size: 1.45rem; }
+.staff-grid { align-items: stretch; justify-content: center; }
+.staff-grid > div { display: flex; }
+.staff-card { display: flex; width: 100%; max-width: 340px; min-height: 250px; height: 100%; flex: 1; flex-direction: column; overflow: hidden; margin: 0 auto; padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px rgba(16,60,45,.07); }
+.staff-photo-frame { display: flex; width: 100%; max-width: 100px; max-height: 133px; aspect-ratio: 3 / 4; margin: 0 auto; overflow: hidden; align-items: center; justify-content: center; border-radius: 10px; background: transparent; }
+.staff-profile-photo { display: block; width: 100%; height: auto; max-height: 100%; background: #D90000; object-fit: contain; object-position: center; }
+.staff-photo-placeholder { display: grid; place-content: center; gap: .45rem; color: var(--forest); background: var(--paper); text-align: center; }
+.staff-photo-frame + .staff-card-body { padding-top: .8rem; }
+.staff-photo-placeholder i { font-size: 3rem; }
+.staff-photo-placeholder span { color: var(--muted); font-size: .82rem; }
+.staff-card-body { flex: 1; padding: 0; text-align: left; }
+body.staff-directory-page .staff-card h2 { margin: 0 0 .3rem; color: var(--forest); font-size: .98rem; line-height: 1.35; }
+body.staff-directory-page .staff-role { margin: 0; color: var(--green); font-size: .8rem; line-height: 1.45; }
+body.staff-directory-page .staff-description { color: var(--muted); }
+.staff-directory-page .section-space { padding: 1.5rem 0 3rem; }
+body.staff-directory-page .site-footer .footer-description,
+body.staff-directory-page .site-footer .row > .col-lg-4,
+body.staff-directory-page .site-footer .footer-bottom { display: none; }
+body.staff-directory-page .site-footer .row.g-4.py-5 {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+}
+
+@media (min-width: 992px) {
+    body.staff-directory-page .staff-grid > div {
+        flex: 0 0 33.333333%;
+        max-width: 33.333333%;
+    }
+
+    body.staff-directory-page .site-footer .row > .col-lg-5,
+    body.staff-directory-page .site-footer .row > .col-lg-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+.staff-card h2 { margin: .35rem 0 .25rem; font-size: 1.08rem; font-weight: 750; }
+.staff-role { margin: 0 0 .5rem; font-size: .9rem; font-weight: 650; }
+.staff-description { margin: 0; font-size: .82rem; }
 .office-card { height: 100%; padding: 1.3rem; background: white; border: 1px solid var(--line); border-radius: 14px; }
 .office-card i { color: var(--gold); font-size: 1.25rem; }
 .office-card h2 { margin: .75rem 0 .35rem; color: var(--forest); font-size: 1rem; font-weight: 700; }
